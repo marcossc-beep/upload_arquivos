@@ -1,0 +1,22 @@
+CREATE TABLE usuarios (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    senha VARCHAR(255) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    telefone VARCHAR(20),
+    foto_url TEXT,
+    ativo BOOLEAN NOT NULL DEFAULT TRUE,
+    data_criacao TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+
+-- CREATE TABLE usuarios (
+--     id SERIAL PRIMARY KEY,
+--     nome VARCHAR(100) NOT NULL,
+--     senha VARCHAR(255) NOT NULL,
+--     email VARCHAR(100) UNIQUE NOT NULL,
+--     telefone VARCHAR(20),
+--     id_files INTEGER REFERENCES files(id),
+--     ativo BOOLEAN NOT NULL DEFAULT TRUE,
+--     data_criacao TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+-- );

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Usuário</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            width: 300px;
+            text-align: center;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            box-sizing: border-box; /* Para o padding não estourar a largura */
+        }
+        button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        #resultado {
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+img {
+    width: 150px;       /* Força a largura */
+    height: 150px;      /* Força a altura igual para ser quadrado */
+    object-fit: cover;  /* CORTA o que sobrar para não esticar a cara da pessoa */
+    border-radius: 50%; /* Arredonda */
+    display: block;
+    margin: 10px auto;  /* Centraliza */
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Novo Perfil</h2>
+        
+        <form id="formCadastro">
+            <input type="text" id="username" placeholder="Nome de usuário" required>
+            
+            <input type="file" id="avatar" accept="image/*" required>
+            
+            <button type="submit">Enviar Cadastro</button>
+        </form>
+
+        <div id="resultado"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('formCadastro');
+        const resultadoDiv = document.getElementById('resultado');
+
+        form.addEventListener('submit', async (evento) => {
+            evento.preventDefault(); // Impede a página de recarregar
+
+            // 1. Pegando os dados do HTML
+            const nomeUsuario = document.getElementById('username').value;
+            const inputArquivo = document.getElementById('avatar');
+            const arquivoReal = inputArquivo.files[0];
+
+            // 2. Criando o pacote para envio (FormData)
+            const formData = new FormData();
+            formData.append('username', nomeUsuario);
+            formData.append('avatar', arquivoReal);
+
+            // Feedback visual (carregando...)
+            resultadoDiv.innerHTML = '<p>Enviando...</p>';
+
+            try {
+                // 3. Enviando para o seu Backend
+                const resposta = await fetch('http://localhost:3000/cadastro', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const dados = await resposta.json();
+
+                if (resposta.ok) {
+                    // SUCESSO: Mostra o nome e a foto que o backend retornou
+                    resultadoDiv.innerHTML = `
+                        <p style="color: green; font-weight: bold;">${dados.message}</p>
+                        <p>Usuário: ${dados.user}</p>
+                        <img src="${dados.avatarUrl}" alt="Foto de perfil">
+                    `;
+                    // Limpa o formulário
+                    form.reset();
+                } else {
+                    // ERRO DO SERVIDOR
+                    resultadoDiv.innerHTML = `<p style="color: red">Erro: ${dados.error || 'Falha ao cadastrar'}</p>`;
+                }
+
+            } catch (erro) {
+                // ERRO DE CONEXÃO (Servidor desligado ou erro de rede)
+                console.error(erro);
+                resultadoDiv.innerHTML = `<p style="color: red">Erro de conexão com o servidor.</p>`;
+            }
+        });
+    </script>
+
+</body>
+</html>
